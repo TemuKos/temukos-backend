@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Contracts\Validation\Validator;
+use Illuminate\Http\Exceptions\HttpResponseException;
+
+class BookingRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'room_id'          => 'required|exists:rooms,id',
+            'start_date'       => 'required|date|after_or_equal:today',
+            'duration_months'  => 'required|integer|min:1|max:24',
+            'payment_method'   => 'nullable|string|in:transfer,ewallet,credit',
+            'notes'            => 'nullable|string|max:500',
+        ];
+    }
+
+    protected function failedValidation(Validator $validator)
+    {
+        throw new HttpResponseException(response()->json([
+            'message' => 'Validasi gagal.',
+            'errors'  => $validator->errors(),
+        ], 422));
+    }
+}

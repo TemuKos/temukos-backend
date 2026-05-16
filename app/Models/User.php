@@ -12,33 +12,56 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var array<int, string>
-     */
     protected $fillable = [
         'name',
         'email',
         'password',
+        'role',
+        'phone',
+        'avatar',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var array<int, string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    public function isOwner(): bool
+    {
+        return $this->role === 'pemilik';
+    }
+
+    // Relasi: satu pemilik bisa punya banyak kos
+    public function boardingHouses()
+    {
+        return $this->hasMany(BoardingHouse::class);
+    }
+
+    // Relasi: satu pencari bisa punya banyak booking
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    // Relasi: favorit kos
+    public function favorites()
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
+    // Relasi: percakapan sebagai tenant
+    public function conversationsAsTenant()
+    {
+        return $this->hasMany(Conversation::class, 'tenant_id');
+    }
+
+    // Relasi: percakapan sebagai owner
+    public function conversationsAsOwner()
+    {
+        return $this->hasMany(Conversation::class, 'owner_id');
+    }
 }
